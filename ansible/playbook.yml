@@ -1,0 +1,60 @@
+- name: Provision local Kubernetes environment and deploy app
+  hosts: localhost
+  connection: local
+  become: false
+
+  vars:
+    project_root: "{{ playbook_dir }}/.."
+
+  tasks:
+    - name: Start minikube if not running
+      shell: |
+        minikube status --format='{{"{{.Host}}"}}'
+      register: minikube_status
+      failed_when: false
+      changed_when: false
+
+    - name: Start minikube
+      shell: |
+        minikube start \
+          --driver=docker \
+          --container-runtime=containerd \
+          --kubernetes-version=v1.30.0
+      when: "'Running' not in minikube_status.stdout"
+
+    - name: Enable ingress addon
+      shell: minikube addons enable ingress
+
+    - name: Build image inside minikube
+      shell: |
+        minikube image build \
+          -t basicservice:latest \
+          -f docker/Dockerfile \
+          .
+      args:
+        chdir: "{{ project_root }}"
+
+    - name: Terraform init
+      shell: terraform init
+      args:
+        chdir: "{{ project_root }}/terraform"
+
+    - name: Terraform apply
+      shell: terraform apply -auto-approve
+      args:
+        chdir: "{{ project_root }}/terraform"
+
+    - name: Ensure local hosts entry exists
+      become: true
+      lineinfile:
+        path: /etc/hosts
+        line: "{{ lookup('pipe', 'minikube ip') }} basicservice.local"
+        state: present
+
+    - name: Show endpoints
+      debug:
+        msg:
+          - "http://basicservice.local/"
+          - "http://basicservice.local/public"
+          - "http://basicservice.local/private"
+          - "http://basicservice.local/health_check"

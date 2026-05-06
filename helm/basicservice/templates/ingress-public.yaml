@@ -1,0 +1,33 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: basicservice-public
+spec:
+  ingressClassName: {{ .Values.ingress.className }}
+  rules:
+    - host: {{ .Values.ingress.host }}
+      http:
+        paths:
+          - path: /
+            pathType: Exact
+            backend:
+              service:
+                name: {{ include "basicservice.fullname" . }}
+                port:
+                  number: 80
+
+          - path: /public
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ include "basicservice.fullname" . }}
+                port:
+                  number: 80
+
+          - path: /health_check
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ include "basicservice.fullname" . }}
+                port:
+                  number: 80

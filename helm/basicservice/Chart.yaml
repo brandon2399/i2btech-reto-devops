@@ -1,0 +1,6 @@
+apiVersion: v2
+name: basicservice
+description: Technical challenge
+type: application
+version: 0.1.0
+appVersion: "1.0.0"

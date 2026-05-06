@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "basicservice.fullname" . }}
+spec:
+  selector:
+    app: {{ include "basicservice.fullname" . }}
+  ports:
+    - port: 80
+      targetPort: 3000

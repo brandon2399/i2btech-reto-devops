@@ -1,0 +1,13 @@
+terraform/.terraform/
+terraform/terraform.tfstate
+terraform/terraform.tfstate.*
+terraform/.terraform.lock.hcl
+
+src/logs/
+
+docker/nginx/certs/*.crt
+docker/nginx/certs/*.key
+
+*.swp
+*.tmp
+.DS_Store
